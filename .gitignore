@@ -1,0 +1,32 @@
+# Dependências e ficheiros gerados
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Segredos: só o exemplo vai para o Git
+.env
+.env.*
+!.env.example
+
+# Ficheiros enviados pelos utilizadores da aplicação
+/storage/
+/backend/storage/
+
+# Ferramentas de IA, só no computador de cada um
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+CONTRIBUTIN.md
+
+# Editor e sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Registos e temporários
+*.log
+*.tmp
