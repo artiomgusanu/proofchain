@@ -14,7 +14,6 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "setup": "git config core.hooksPath .githooks",
     "dev:verifier": "npm run dev -w verifier",
     "dev:api": "npm run dev -w backend",
     "dev:worker": "npm run dev:worker -w backend",
@@ -33,5 +32,9 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
     "prettier": "^3.10.3"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 100
   }
 }
