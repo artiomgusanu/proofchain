@@ -27,7 +27,7 @@ Uma tarefa só se marca quando os seus testes passam e o responsável a consegue
 - [x] Seg, 28 manhã: **Contas e papéis.** Registo, login e perfil. `requireAuth` preenche `req.user` com id e role, e `requireRole` limita por papel. Pull Request até às 13h, porque o Arti depende disto.
 - [x] Seg, 28 tarde: **Aprovar e rejeitar.** Só para auditores, com motivo obrigatório na rejeição, e o acontecimento acrescentado à cadeia.
 - [x] Seg, 28 tarde: **Rota da cadeia.** Devolver os acontecimentos de um documento e o resultado de `verifyChain`.
-- [ ] Ter, 29 manhã: **Página de login.** Entrar, criar conta e sair. Inclui o ficheiro que faz os pedidos à API, usado também pelo Arti. Pull Request até às 11h.
+- [x] Ter, 29 manhã: **Página de login.** Entrar, criar conta e sair. Inclui o ficheiro que faz os pedidos à API, usado também pelo Arti. Pull Request até às 11h.
 - [ ] Ter, 29 manhã: **Página da cadeia.** Linha de acontecimentos com o elo partido em destaque, e botões para decidir e pedir verificação.
 - [ ] Ter, 29 tarde: **OpenAPI e decisões técnicas.** Contrato de todas as rotas e uma linha por decisão, com duas razões e uma desvantagem.
 
