@@ -1,16 +1,17 @@
 # Declaração de uso de IA
 
-| Ferramenta         | Finalidade                                                                       | Verificação                                   |
-| ------------------ | -------------------------------------------------------------------------------- | --------------------------------------------- |
-| GPT (OpenAI)       | Sugestão da ideia do ProofChain                                                  | Escolhida pelo grupo                          |
-| Claude (Anthropic) | Desenho do modelo de dados, e revisão e correção do esquema e do seed            | Escritos pelo Artiom e testados localmente    |
-| Claude (Anthropic) | Especificação da cadeia de hashes, correções ao `verifyChain` e parte dos testes | Código revisto pelo Arti e 10 testes a passar |
+| Ferramenta           | Finalidade                                                                                                        | Verificação                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| GPT (OpenAI)         | Sugestão da ideia do ProofChain                                                                                   | Escolhida pelo grupo                                                                      |
+| Claude (Anthropic)   | Desenho do modelo de dados, e revisão e correção do esquema e do seed                                             | Escritos pelo Artiom e testados localmente                                                |
+| Claude (Anthropic)   | Especificação da cadeia de hashes, correções ao `verifyChain` e parte dos testes                                  | Código revisto pelo Arti e 10 testes a passar                                             |
+| Antigravity (Google) | Base de dados nos testes/CI, contas e papéis, rotas de decisão e cadeia, UI de login e cadeia, OpenAPI e decisões | Código revisto e validado pelo Caçador; `lint`, `format:check`, `build` e testes a passar |
 
 Acrescentar cada uso posterior e o que o grupo alterou, rejeitou ou escreveu sem IA.
 
 ## Contributos
 
-| Elemento | Contributo    |
-| -------- | ------------- |
-| Arti     | por preencher |
-| Caçador  | por preencher |
+| Elemento | Contributo                                                                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arti     | por preencher                                                                                                                                  |
+| Caçador  | PostgreSQL nos testes e CI, autenticação JWT e papéis, aprovar/rejeitar, rota da cadeia, login e página da cadeia, OpenAPI e decisões técnicas |
