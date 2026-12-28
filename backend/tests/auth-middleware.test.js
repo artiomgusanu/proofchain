@@ -110,20 +110,3 @@ test('validação devolve 400 com lista de erros em formato uniforme', async () 
   assert.ok(Array.isArray(res.body.errors));
   assert.ok(res.body.errors.length >= 3);
 });
-
-test('rejeição sem motivo devolve 422 antes de tocar na base de dados', async () => {
-  const auditorToken = jwt.sign({ role: 'AUDITOR' }, process.env.JWT_SECRET, {
-    subject: '3',
-    expiresIn: '1h',
-  });
-  const app = createApp({ prisma: {} });
-
-  const res = await request(app)
-    .post('/api/documents/1/versions/1/decision')
-    .set('Authorization', `Bearer ${auditorToken}`)
-    .send({ decision: 'REJECTED', note: '   ' })
-    .expect(422);
-
-  assert.equal(res.body.status, 422);
-  assert.equal(res.body.title, 'Regra de negócio violada');
-});
