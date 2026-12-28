@@ -22,8 +22,8 @@ Uma tarefa só se marca quando os seus testes passam e o responsável a consegue
 
 ## Caçador: quem pode fazer o quê
 
-- [ ] Dom, 27: **Preparar o computador.** Clonar, arrancar com Docker e ler o CONTRIBUTING e o modelo de dados.
-- [ ] Seg, 28 manhã: **Base de dados nos testes.** Acrescentar PostgreSQL à integração contínua e uma base de dados só para testes.
+- [x] Dom, 27: **Preparar o computador.** Clonar, arrancar com Docker e ler o CONTRIBUTING e o modelo de dados.
+- [x] Seg, 28 manhã: **Base de dados nos testes.** Acrescentar PostgreSQL à integração contínua e uma base de dados só para testes.
 - [ ] Seg, 28 manhã: **Contas e papéis.** Registo, login e perfil. `requireAuth` preenche `req.user` com id e role, e `requireRole` limita por papel. Pull Request até às 13h, porque o Arti depende disto.
 - [ ] Seg, 28 tarde: **Aprovar e rejeitar.** Só para auditores, com motivo obrigatório na rejeição, e o acontecimento acrescentado à cadeia.
 - [ ] Seg, 28 tarde: **Rota da cadeia.** Devolver os acontecimentos de um documento e o resultado de `verifyChain`.
