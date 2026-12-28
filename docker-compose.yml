@@ -10,6 +10,7 @@ services:
       - '127.0.0.1:5441:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./backend/prisma/init-test-db.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
       interval: 5s
@@ -26,6 +27,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Copie .env.example para .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
     ports:
       - '127.0.0.1:3000:3000'
 
@@ -40,6 +43,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Copie .env.example para .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
 
   verifier:
     build:
