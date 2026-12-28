@@ -1,0 +1,639 @@
+openapi: 3.0.3
+info:
+  title: ProofChain API
+  version: 0.1.0
+  description: >
+    Contrato REST da aplicação ProofChain (LEI022). Regista quem enviou, aprovou e verificou
+    cada versão de um ficheiro numa cadeia de hashes SHA-256 por documento, permitindo detetar
+    e localizar alterações ao ficheiro ou ao histórico.
+servers:
+  - url: http://localhost:3000
+    description: API local em desenvolvimento
+  - url: http://localhost:8080
+    description: Proxy Nginx via Docker Compose
+
+tags:
+  - name: Saúde
+    description: Verificação do estado da API
+  - name: Autenticação
+    description: Registo, login e perfil do utilizador autenticado
+  - name: Documentos
+    description: Envio e consulta de documentos e versões
+  - name: Decisões
+    description: Aprovação e rejeição de versões por auditores
+  - name: Cadeia
+    description: Consulta e verificação da cadeia de integridade de um documento
+  - name: Verificações
+    description: Pedidos assíncronos de verificação de integridade de ficheiros
+
+paths:
+  /health:
+    get:
+      tags: [Saúde]
+      summary: Verifica se a API está disponível
+      responses:
+        '200':
+          description: API operacional
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/auth/register:
+    post:
+      tags: [Autenticação]
+      summary: Cria uma nova conta de contribuidor
+      description: >
+        Cria um utilizador com o papel fixo `CONTRIBUTOR` (decidido sempre pelo servidor)
+        e devolve um token JWT de acesso.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Conta criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Inicia sessão com email e palavra-passe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Sessão iniciada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/me:
+    get:
+      tags: [Autenticação]
+      summary: Devolve o perfil do utilizador autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Perfil atual do utilizador
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/documents:
+    get:
+      tags: [Documentos]
+      summary: Lista os documentos acessíveis ao utilizador
+      description: >
+        Um `CONTRIBUTOR` vê apenas os seus documentos; um `AUDITOR` vê todos os documentos.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de documentos
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [documents]
+                properties:
+                  documents:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DocumentSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Documentos]
+      summary: Cria um documento e envia a primeira versão (até 10 MB)
+      description: >
+        Apenas utilizadores com papel `CONTRIBUTOR`. A versão inicia em `PENDING` e fica
+        marcada para o worker calcular o SHA-256 e acrescentar `REGISTERED` à cadeia.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, file]
+              properties:
+                name:
+                  type: string
+                  example: Medições de Dezembro
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '202':
+          description: Documento aceite e encaminhado para registo pelo worker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/documents/{id}:
+    get:
+      tags: [Documentos]
+      summary: Consulta o detalhe de um documento e as suas versões
+      description: >
+        Devolve `404` se o documento não existir ou pertencer a outro contribuidor.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Detalhe do documento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/documents/{id}/versions:
+    post:
+      tags: [Documentos]
+      summary: Envia uma nova versão para um documento existente (até 10 MB)
+      description: Apenas o contribuidor dono do documento pode enviar novas versões.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '202':
+          description: Nova versão aceite e marcada para cálculo de hash
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version]
+                properties:
+                  version:
+                    $ref: '#/components/schemas/Version'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/documents/{id}/versions/{number}/decision:
+    post:
+      tags: [Decisões]
+      summary: Aprova ou rejeita uma versão registada
+      description: >
+        Apenas utilizadores com papel `AUDITOR`. Só versões em estado `REGISTERED` podem ser
+        decididas. A rejeição exige um motivo obrigatório em `note`. A operação bloqueia o
+        documento em transação, acrescenta o elo à cadeia e atualiza o estado da versão.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/VersionNumber'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+      responses:
+        '201':
+          description: Decisão registada e acrescentada à cadeia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /api/documents/{id}/chain:
+    get:
+      tags: [Cadeia]
+      summary: Devolve a cadeia de acontecimentos e o resultado da verificação de integridade
+      description: >
+        Recalcula e verifica toda a cadeia do documento com `verifyChain`. Um documento de outro
+        contribuidor devolve `404`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Cadeia de acontecimentos e estado de integridade
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChainResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/documents/{id}/versions/{number}/verifications:
+    post:
+      tags: [Verificações]
+      summary: Pede ao worker a verificação do ficheiro guardado para uma versão
+      description: >
+        Disponível para o `CONTRIBUTOR` dono do documento e para qualquer `AUDITOR`. Marca a
+        versão com `checkRequestedById` para o worker comparar o SHA-256 atual com o registado.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/VersionNumber'
+      responses:
+        '202':
+          description: Pedido de verificação aceite para processamento em segundo plano
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    example: queued
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    DocumentId:
+      name: id
+      in: path
+      required: true
+      description: Identificador inteiro positivo do documento
+      schema:
+        type: integer
+        minimum: 1
+    VersionNumber:
+      name: number
+      in: path
+      required: true
+      description: Número sequencial da versão dentro do documento (1, 2, 3...)
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: Formato dos dados inválido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Sessão em falta, inválida ou expirada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: O papel do utilizador não permite esta ação
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Recurso inexistente ou inacessível ao utilizador
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: O estado atual ou restrição de unicidade não permite a operação
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UnprocessableEntity:
+      description: Formato válido, mas viola uma regra de negócio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    UserRole:
+      type: string
+      enum: [CONTRIBUTOR, AUDITOR]
+
+    VersionStatus:
+      type: string
+      enum: [PENDING, REGISTERED, APPROVED, REJECTED, VERIFIED, COMPROMISED]
+
+    EventType:
+      type: string
+      enum: [REGISTERED, APPROVED, REJECTED, VERIFIED, COMPROMISED]
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Marta Reis
+        email:
+          type: string
+          format: email
+          example: marta@proofchain.test
+        role:
+          $ref: '#/components/schemas/UserRole'
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+          example: Marta Reis
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          example: marta@proofchain.test
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          example: demo-proofchain
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: auditoria@proofchain.test
+        password:
+          type: string
+          minLength: 1
+          example: demo-proofchain
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+          description: Token JWT Bearer
+        user:
+          $ref: '#/components/schemas/User'
+
+    Version:
+      type: object
+      required: [id, number, fileName, status, createdAt]
+      properties:
+        id:
+          type: integer
+        documentId:
+          type: integer
+        number:
+          type: integer
+          example: 1
+        fileName:
+          type: string
+          example: medicoes.csv
+        status:
+          $ref: '#/components/schemas/VersionStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    DocumentSummary:
+      type: object
+      required: [id, name, ownerId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ownerId:
+          type: integer
+
+    DocumentDetail:
+      type: object
+      required: [id, name, ownerId, versions]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ownerId:
+          type: integer
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Version'
+
+    DecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVED, REJECTED]
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          description: Opcional em APPROVED; obrigatório e não vazio em REJECTED.
+          example: Faltam assinaturas no anexo.
+
+    ChainEvent:
+      type: object
+      required:
+        - id
+        - documentId
+        - seq
+        - type
+        - actorId
+        - versionNumber
+        - occurredAt
+        - prevHash
+        - hash
+      properties:
+        id:
+          type: integer
+        documentId:
+          type: integer
+        seq:
+          type: integer
+          minimum: 1
+        type:
+          $ref: '#/components/schemas/EventType'
+        actorId:
+          type: integer
+        actor:
+          $ref: '#/components/schemas/User'
+        versionNumber:
+          type: integer
+          minimum: 1
+        sha256:
+          type: string
+          nullable: true
+          example: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+        note:
+          type: string
+          nullable: true
+        occurredAt:
+          type: string
+          format: date-time
+        prevHash:
+          type: string
+          example: '0000000000000000000000000000000000000000000000000000000000000000'
+        hash:
+          type: string
+          example: 683000b44a95836334023aa64164826dcf64f0240f37faf93232c4b9c5cde7f9
+
+    DecisionResponse:
+      type: object
+      required: [version, event]
+      properties:
+        version:
+          $ref: '#/components/schemas/Version'
+        event:
+          $ref: '#/components/schemas/ChainEvent'
+
+    ChainIntegrity:
+      type: object
+      required: [valid]
+      properties:
+        valid:
+          type: boolean
+        brokenAt:
+          type: integer
+          minimum: 1
+          description: Presente quando `valid` é `false`; indica a posição `seq` do primeiro elo partido.
+        reason:
+          type: string
+          description: Presente quando `valid` é `false`; descreve a falha detetada.
+
+    ChainResponse:
+      type: object
+      required: [document, integrity, events]
+      properties:
+        document:
+          $ref: '#/components/schemas/DocumentDetail'
+        integrity:
+          $ref: '#/components/schemas/ChainIntegrity'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChainEvent'
+
+    ValidationErrorItem:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: email
+        message:
+          type: string
+          example: Introduza um endereço de email válido.
+
+    ErrorResponse:
+      type: object
+      required: [status, title, detail]
+      properties:
+        status:
+          type: integer
+          example: 400
+        title:
+          type: string
+          example: Pedido inválido
+        detail:
+          type: string
+          example: Os dados enviados têm formato inválido.
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorItem'
