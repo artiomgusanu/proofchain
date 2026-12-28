@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { AuthPage } from './features/auth/AuthPage.jsx';
+import { ChainView } from './features/chain/ChainView.jsx';
 import { useAuth } from './hooks/useAuth.js';
 
 const ROLE_LABELS = {
@@ -6,8 +8,15 @@ const ROLE_LABELS = {
   CONTRIBUTOR: 'Contribuidor',
 };
 
+function readInitialDocumentId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('documentId') || '';
+}
+
 export function App() {
   const { user, status, notice, signIn, signUp, signOut } = useAuth();
+  const [documentInput, setDocumentInput] = useState(readInitialDocumentId);
+  const [selectedDocumentId, setSelectedDocumentId] = useState(readInitialDocumentId);
 
   if (status === 'loading') {
     return (
@@ -22,6 +31,12 @@ export function App() {
 
   if (status !== 'authenticated' || !user) {
     return <AuthPage notice={notice} onSignIn={signIn} onSignUp={signUp} />;
+  }
+
+  function handleInspectDocument(event) {
+    event.preventDefault();
+    const cleaned = documentInput.trim();
+    setSelectedDocumentId(cleaned);
   }
 
   return (
@@ -43,13 +58,26 @@ export function App() {
         </div>
       </header>
 
-      <main className="container">
+      <main className="container stack-lg">
         <section className="card">
-          <h2>Sessão ativa</h2>
-          <p className="muted">
-            Autenticado como {user.name} ({user.email}).
-          </p>
+          <form onSubmit={handleInspectDocument} className="lookup-form">
+            <label className="field lookup-field">
+              <span>Consultar cadeia por identificador do documento</span>
+              <input
+                type="number"
+                min={1}
+                value={documentInput}
+                onChange={(e) => setDocumentInput(e.target.value)}
+                placeholder="Ex.: 1"
+              />
+            </label>
+            <button type="submit" className="btn btn-primary">
+              Ver cadeia
+            </button>
+          </form>
         </section>
+
+        <ChainView documentId={selectedDocumentId} user={user} />
       </main>
     </div>
   );
