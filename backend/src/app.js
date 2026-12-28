@@ -2,6 +2,7 @@ import express from 'express';
 import { prisma as defaultPrisma } from './lib/prisma.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createChainRouter } from './modules/chain/chain.routes.js';
 import { createDecisionsRouter } from './modules/decisions/decisions.routes.js';
 
 export function createApp({ prisma = defaultPrisma } = {}) {
@@ -13,6 +14,7 @@ export function createApp({ prisma = defaultPrisma } = {}) {
 
   app.use('/api/auth', createAuthRouter({ prisma }));
   app.use('/api/documents', createDecisionsRouter({ prisma }));
+  app.use('/api/documents', createChainRouter({ prisma }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
