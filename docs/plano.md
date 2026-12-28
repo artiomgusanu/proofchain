@@ -25,7 +25,7 @@ Uma tarefa só se marca quando os seus testes passam e o responsável a consegue
 - [x] Dom, 27: **Preparar o computador.** Clonar, arrancar com Docker e ler o CONTRIBUTING e o modelo de dados.
 - [x] Seg, 28 manhã: **Base de dados nos testes.** Acrescentar PostgreSQL à integração contínua e uma base de dados só para testes.
 - [x] Seg, 28 manhã: **Contas e papéis.** Registo, login e perfil. `requireAuth` preenche `req.user` com id e role, e `requireRole` limita por papel. Pull Request até às 13h, porque o Arti depende disto.
-- [ ] Seg, 28 tarde: **Aprovar e rejeitar.** Só para auditores, com motivo obrigatório na rejeição, e o acontecimento acrescentado à cadeia.
+- [x] Seg, 28 tarde: **Aprovar e rejeitar.** Só para auditores, com motivo obrigatório na rejeição, e o acontecimento acrescentado à cadeia.
 - [ ] Seg, 28 tarde: **Rota da cadeia.** Devolver os acontecimentos de um documento e o resultado de `verifyChain`.
 - [ ] Ter, 29 manhã: **Página de login.** Entrar, criar conta e sair. Inclui o ficheiro que faz os pedidos à API, usado também pelo Arti. Pull Request até às 11h.
 - [ ] Ter, 29 manhã: **Página da cadeia.** Linha de acontecimentos com o elo partido em destaque, e botões para decidir e pedir verificação.
