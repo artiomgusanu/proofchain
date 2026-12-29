@@ -12,10 +12,10 @@ Uma tarefa só se marca quando os seus testes passam e o responsável a consegue
 
 ## Arti: o caminho do ficheiro
 
-- [ ] Dom, 27: **Preparar o repositório para três.** Juntar o Pull Request aberto, convidar o Caniço e atualizar o CONTRIBUTING, o README e a declaração de IA.
+- [x] Dom, 27: **Preparar o repositório para três.** Juntar o Pull Request aberto, convidar o Caniço e atualizar o CONTRIBUTING, o README e a declaração de IA.
 - [ ] Seg, 28 manhã: **Serviço de envio.** Funções `createDocument` e `addVersion`: guardar o ficheiro com nome gerado e gravar tudo numa transação.
-- [ ] Seg, 28 tarde: **Rotas de documentos.** Enviar, listar e ver o detalhe, com limite de 10 MB, já ligadas ao login do Caçador.
-- [ ] Seg, 28 tarde: **Worker: registar.** Procurar versões por calcular, obter o hash e acrescentar `REGISTERED` à cadeia. Começa com uma função local, até o gRPC estar pronto.
+- [x] Seg, 28 tarde: **Rotas de documentos.** Enviar, listar e ver o detalhe, com limite de 10 MB, já ligadas ao login do Caçador.
+- [x] Seg, 28 tarde: **Worker: registar.** Procurar versões por calcular, obter o hash e acrescentar `REGISTERED` à cadeia. Começa com uma função local, até o gRPC estar pronto.
 - [ ] Ter, 29 manhã: **Página de documentos.** Lista e formulário de envio, com carregamento, vazio e erro.
 - [ ] Ter, 29 tarde: **Página de detalhe.** Versões de um documento, com o estado de cada uma e o envio de uma versão nova. Deixa espaço para a cadeia do Caçador.
 - [ ] Ter, 29 tarde: **README e arquitetura.** Instalação, contas de demonstração, problemas comuns e diagrama igual ao que foi construído.
