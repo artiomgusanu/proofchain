@@ -8,6 +8,7 @@
 | Antigravity (Google) | Base de dados nos testes/CI, contas e papéis, rotas de decisão e cadeia, UI de login e cadeia, OpenAPI e decisões | Código revisto e validado pelo Caçador; `lint`, `format:check`, `build` e testes a passar |
 | Claude (Anthropic)   | Envio de documentos: serviço, rotas e testes                                                                      | Código revisto pelo Arti e testes a passar                                                |
 | Claude (Anthropic)   | Correção do arranque em Docker                                                                                    | Revista pelo Arti e contentores a arrancar                                                |
+| Claude (Anthropic)   | Worker: registo das versões na cadeia e testes                                                                    | Código revisto pelo Arti e testes a passar                                                |
 
 Acrescentar cada uso posterior e o que o grupo alterou, rejeitou ou escreveu sem IA.
 
