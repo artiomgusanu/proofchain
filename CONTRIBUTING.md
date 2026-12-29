@@ -1,13 +1,12 @@
 # Regras do projeto
 
-Regista quem enviou, aprovou e verificou cada ficheiro, numa cadeia de hashes que mostra onde houve uma alteração. Projeto de LDS (LEI022), feito pelo Arti e pelo Caçador. Entrega: 30 de dezembro de 2026.
+Regista quem enviou, aprovou e verificou cada ficheiro, numa cadeia de hashes que mostra onde houve uma alteração. Projeto de LDS (LEI022), feito pelo Arti, pelo Caçador e pelo Caniço. Entrega: 30 de dezembro de 2026.
 
-Estas regras valem para as duas pessoas. As tarefas e o seu estado estão em `docs/plano.md`. O repositório começa vazio de funcionalidades: as pastas e regras abaixo dizem onde cada coisa vai ficar.
+Estas regras valem para as três pessoas. As tarefas e o seu estado estão em `docs/plano.md`.
 
 ## Comandos
 
 ```bash
-npm run setup          # uma vez por clone: ativa a verificação dos commits
 npm run dev:verifier   # serviço gRPC
 npm run dev:api        # API em http://localhost:3000
 npm run dev:worker     # processa a fila
@@ -32,7 +31,7 @@ A base de dados arranca com `docker compose up -d db`.
 ## Regras que não se quebram
 
 1. **A cadeia só cresce.** Bloquear o documento, ler o último acontecimento e acrescentar o novo, tudo na mesma transação. Nunca fazer UPDATE ou DELETE num acontecimento.
-2. **Uma só fórmula de hash.** Vive em `packages/integrity/`. Alterar os campos ou a ordem invalida as cadeias existentes, por isso exige acordo dos dois.
+2. **Uma só fórmula de hash.** Vive em `packages/integrity/`. Alterar os campos ou a ordem invalida as cadeias existentes, por isso exige acordo dos três.
 3. **O servidor decide.** Papel, dono, estado e hash nunca vêm do cliente. A interface só ajuda.
 4. **A propriedade filtra-se na consulta.** O dono entra no `where` do Prisma. Um documento de outra pessoa devolve 404.
 5. **O trabalho da fila pode repetir-se.** Concluir duas vezes o mesmo trabalho não pode duplicar nada.
@@ -80,7 +79,7 @@ A base de dados arranca com `docker compose up -d db`.
 
 - Mudar `schema.prisma` e criar uma migração: `npm run db:migrate -w backend -- --name descricao_curta`.
 - Nunca editar uma migração que já esteja na `main`. Criar outra.
-- Avisar o colega antes de mexer no esquema. Só há uma migração em curso de cada vez.
+- Avisar os colegas antes de mexer no esquema. Só há uma migração em curso de cada vez.
 
 ## Branches
 
@@ -107,7 +106,7 @@ test(client): cobre um recibo que não coincide
 - Em português, com minúscula inicial, sem ponto final e até 72 caracteres.
 - Um commit faz uma só coisa e deixa os testes a passar.
 - Se o porquê não for óbvio, explicar no corpo do commit.
-- Cada pessoa faz os seus commits com a sua conta. O professor avalia o histórico dos dois.
+- Cada pessoa faz os seus commits com a sua conta. O professor avalia o histórico dos três.
 
 ## Manter tudo sincronizado
 
@@ -126,7 +125,7 @@ npm run check
 git push -u origin HEAD
 ```
 
-- O colega revê e aprova antes de juntar. Quem escreveu tem de conseguir explicar cada linha.
+- Um colega revê e aprova antes de juntar. Quem escreveu tem de conseguir explicar cada linha.
 - Juntar com **Create a merge commit**, para manter os commits de cada um, e apagar o branch.
 - Conflito em `package-lock.json`: aceitar a versão da `main` e correr `npm install`. Não editar à mão.
 - Nunca fazer `push --force` nem reescrever a `main`.
