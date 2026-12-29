@@ -6,7 +6,8 @@
 | Claude (Anthropic)   | Desenho do modelo de dados, e revisão e correção do esquema e do seed                                             | Escritos pelo Artiom e testados localmente                                                |
 | Claude (Anthropic)   | Especificação da cadeia de hashes, correções ao `verifyChain` e parte dos testes                                  | Código revisto pelo Arti e 10 testes a passar                                             |
 | Antigravity (Google) | Base de dados nos testes/CI, contas e papéis, rotas de decisão e cadeia, UI de login e cadeia, OpenAPI e decisões | Código revisto e validado pelo Caçador; `lint`, `format:check`, `build` e testes a passar |
-| Claude (Anthropic) | Envio de documentos: serviço, rotas e testes | Código revisto pelo Arti e testes a passar |
+| Claude (Anthropic)   | Envio de documentos: serviço, rotas e testes                                                                      | Código revisto pelo Arti e testes a passar                                                |
+| Claude (Anthropic)   | Correção do arranque em Docker                                                                                    | Revista pelo Arti e contentores a arrancar                                                |
 
 Acrescentar cada uso posterior e o que o grupo alterou, rejeitou ou escreveu sem IA.
 

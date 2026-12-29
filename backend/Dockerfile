@@ -9,6 +9,9 @@ COPY frontend/package.json frontend/
 COPY client/package.json client/
 RUN npm ci --workspace backend
 COPY backend backend
+RUN npm run db:generate --workspace backend
+# Pasta dos ficheiros enviados, partilhada com o worker.
+RUN mkdir /data && chown node:node /data
 USER node
 WORKDIR /app/backend
 EXPOSE 3000
