@@ -12,11 +12,13 @@ import {
   registerVersion,
 } from '../src/modules/registration/registration.service.js';
 import { createTestContext, createTestUser, resetDatabase } from './helpers/db.js';
+import { startVerifier } from './helpers/verifier.js';
 
 const SHA256_ABC = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
 
 describe('Worker: registar versões na cadeia', () => {
   const { prisma, app } = createTestContext();
+  let verifier;
   let storageDir;
   let marta;
 
@@ -32,6 +34,7 @@ describe('Worker: registar versões na cadeia', () => {
   }
 
   before(async () => {
+    verifier = await startVerifier();
     storageDir = await mkdtemp(path.join(os.tmpdir(), 'proofchain-'));
     process.env.STORAGE_DIR = storageDir;
   });
@@ -42,6 +45,7 @@ describe('Worker: registar versões na cadeia', () => {
   });
 
   after(async () => {
+    verifier.forceShutdown();
     await prisma.$disconnect();
     await rm(storageDir, { recursive: true, force: true });
   });
