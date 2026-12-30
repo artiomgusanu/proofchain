@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
+import path from 'node:path';
 
 export const GENESIS_HASH = '0'.repeat(64);
+
+// Contrato gRPC, lido pelo verifier e pelo worker.
+export const HASH_PROTO_PATH = path.join(import.meta.dirname, 'hash.proto');
 
 /**
  * Calcula o SHA-256 de um acontecimento.

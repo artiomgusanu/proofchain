@@ -11,6 +11,7 @@
 | Claude (Anthropic)                                                                   | Worker: registo das versões na cadeia e testes                                                                    | Código revisto pelo Arti e testes a passar                                                |
 | Claude (Anthropic)                                                                   | Página de documentos: lista e envio                                                                               | Código revisto pelo Arti e experimentado no browser                                       |
 | Claude (Anthropic)                                                                   | README, arquitetura e correções ao CONTRIBUTING                                                                   | Textos revistos pelo Arti                                                                 |
+| Claude (Anthropic)                                                                   | Serviço gRPC: contrato `.proto`, método `HashFile` e testes                                                       | 3 testes a passar. Revisão: por preencher                                                 |
 | Acrescentar cada uso posterior e o que o grupo alterou, rejeitou ou escreveu sem IA. |
 
 ## Contributos

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package verifier;
+
+service HashService {
+  // O cliente envia o ficheiro em blocos e recebe um único sha256 no fim.
+  rpc HashFile (stream FileChunk) returns (HashResponse);
+}
+
+message FileChunk {
+  bytes data = 1;
+}
+
+message HashResponse {
+  string sha256 = 1;
+}
