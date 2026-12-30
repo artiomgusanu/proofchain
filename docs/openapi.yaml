@@ -131,7 +131,7 @@ paths:
                   documents:
                     type: array
                     items:
-                      $ref: '#/components/schemas/DocumentSummary'
+                      $ref: '#/components/schemas/DocumentDetail'
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
@@ -169,6 +169,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
 
   /api/documents/{id}:
     get:
@@ -191,46 +193,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/documents/{id}/versions:
-    post:
-      tags: [Documentos]
-      summary: Envia uma nova versão para um documento existente (até 10 MB)
-      description: Apenas o contribuidor dono do documento pode enviar novas versões.
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/DocumentId'
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-      responses:
-        '202':
-          description: Nova versão aceite e marcada para cálculo de hash
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [version]
-                properties:
-                  version:
-                    $ref: '#/components/schemas/Version'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -387,6 +349,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+    PayloadTooLarge:
+      description: O ficheiro ultrapassa o limite de 10 MB
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
     UnprocessableEntity:
       description: Formato válido, mas viola uma regra de negócio
       content:
@@ -486,17 +454,6 @@ components:
         createdAt:
           type: string
           format: date-time
-
-    DocumentSummary:
-      type: object
-      required: [id, name, ownerId]
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-        ownerId:
-          type: integer
 
     DocumentDetail:
       type: object
