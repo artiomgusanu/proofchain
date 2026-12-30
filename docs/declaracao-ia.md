@@ -14,6 +14,7 @@
 | Claude (Anthropic)                                                         | Serviço gRPC: contrato `.proto`, método `HashFile` e testes                                                       | 3 testes a passar. Revisão: por preencher                                                 |
 | Claude (Anthropic)                                                         | Ligação do worker ao gRPC: envio do ficheiro em blocos e testes                                                   | 3 testes novos a passar. Revisão: por preencher                                           |
 | Claude (Anthropic)                                                         | Verificar uma versão: rota, comparação no worker e testes                                                         | 9 testes novos a passar. Revisão: por preencher                                           |
+| Claude (Anthropic)                                                         | Programa de terminal: entrar, listar, enviar, verificar e testes                                                  | 4 testes novos a passar. Revisão: por preencher                                           |
 | Acrescentar cada uso e o que o grupo alterou, rejeitou ou escreveu sem IA. |
 
 ## Contributos
