@@ -18,7 +18,7 @@
     "dev:api": "npm run dev -w backend",
     "dev:worker": "npm run dev:worker -w backend",
     "dev:web": "npm run dev -w frontend",
-    "test": "npm test -w backend",
+    "test": "npm test --workspaces --if-present",
     "build": "npm run build -w frontend",
     "lint": "eslint .",
     "format": "prettier --write .",
